@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#13261C">
+  <title>กาแฟแก้วสุดท้าย ดื่มได้ถึงกี่โมง? | กอล์ฟนอน 100</title>
+  <meta name="description" content="ใส่เวลาตื่น เวลานอน และสิ่งที่ดื่มวันนี้ แล้วดูว่าตอนเข้านอนคาเฟอีนยังค้างอยู่ในตัวเท่าไหร่ และแก้วสุดท้ายควรจบกี่โมง">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="กาแฟแก้วสุดท้าย ดื่มได้ถึงกี่โมง?">
+  <meta property="og:description" content="เช็คว่าตอนหัวถึงหมอน คาเฟอีนยังค้างอยู่ในตัวเท่าไหร่ | กอล์ฟนอน 100">
+  <meta property="og:image" content="https://golf-chayanant.github.io/caffeine-clock/og/default.png">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=IBM+Plex+Sans+Thai:wght@400;600&family=Prompt:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+
+    <header class="top">
+      <img class="logo" src="assets/logo-lockup.svg" alt="กอล์ฟนอน100 Whoop Lab by Golf" width="2054" height="352">
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 id="title"></h1>
+      <p class="lead" id="lead"></p>
+    </section>
+
+    <!-- 1. เวลาตื่น เวลานอน -->
+    <section class="card">
+      <h2><span class="step">1</span>วันนี้ตื่นกี่โมง จะนอนกี่โมง</h2>
+      <div class="row2">
+        <label class="field">
+          <span>ตื่นนอน</span>
+          <input type="time" id="wake" required>
+        </label>
+        <label class="field">
+          <span>เข้านอน</span>
+          <input type="time" id="bed" required>
+        </label>
+      </div>
+
+      <div class="cutoff" id="cutoff">
+        <div class="cutoff-main">
+          <span class="cutoff-label">แก้วสุดท้ายควรจบก่อน</span>
+          <span class="time-big" id="cutoffTime">--:--</span>
+        </div>
+        <p class="cutoff-sub" id="cutoffSub"></p>
+        <p class="cutoff-sub" id="firstCup"></p>
+      </div>
+    </section>
+
+    <!-- 2. วันนี้ดื่มอะไร -->
+    <section class="card">
+      <h2><span class="step">2</span>วันนี้ดื่มอะไรไปบ้าง</h2>
+
+      <label class="field">
+        <span>เครื่องดื่ม</span>
+        <select id="drinkType"></select>
+      </label>
+      <p class="hint" id="drinkHint"></p>
+
+      <div class="field" id="shotsField">
+        <span>กี่ช็อต</span>
+        <div class="seg" id="shots" role="radiogroup" aria-label="จำนวนช็อต"></div>
+      </div>
+
+      <div class="row2" id="labelField" hidden>
+        <label class="field">
+          <span>มก. ต่อ 100 มล.</span>
+          <input type="number" id="per100" inputmode="decimal" min="0" step="0.1" placeholder="เช่น 30">
+        </label>
+        <label class="field">
+          <span>ปริมาตร (มล.)</span>
+          <input type="number" id="volume" inputmode="numeric" min="0" step="1" placeholder="เช่น 220">
+        </label>
+      </div>
+
+      <label class="field" id="customField" hidden>
+        <span>คาเฟอีน (mg)</span>
+        <input type="number" id="customMg" inputmode="decimal" min="0" step="1" placeholder="เช่น 120">
+      </label>
+
+      <div class="row2 add-row">
+        <label class="field">
+          <span>ดื่มตอน</span>
+          <input type="time" id="drinkTime">
+        </label>
+        <button class="btn primary" id="addDrink" type="button">เพิ่ม <b id="addMg">0</b> mg</button>
+      </div>
+      <p class="error" id="addError" role="alert" hidden></p>
+
+      <ul class="drinks" id="drinkList" aria-live="polite"></ul>
+      <button class="btn ghost small" id="reset" type="button">ล้างทั้งหมด เริ่มใหม่</button>
+    </section>
+
+    <!-- 3. ผลลัพธ์ -->
+    <section class="card result" id="result">
+      <h2><span class="step">3</span>ตอนหัวถึงหมอน</h2>
+      <p class="result-time">เวลา <span id="bedLabel">--:--</span> คาเฟอีนยังค้างอยู่</p>
+      <p class="result-mg"><span id="bedMg">0</span><small>mg</small></p>
+      <p class="result-eq" id="bedEq"></p>
+      <div class="verdict" id="verdict"></div>
+      <p class="total" id="total"></p>
+
+      <div class="hl">
+        <span class="hl-label">ร่างกายคุณกำจัดคาเฟอีนครึ่งหนึ่งใน</span>
+        <div class="seg" id="halfLife" role="radiogroup" aria-label="ครึ่งชีวิตของคาเฟอีน"></div>
+        <p class="hint">แต่ละคนเร็วช้าไม่เท่ากัน Walker พูดถึง 5-6 ชม. ส่วน Breus พูดถึง 6-8 ชม. ถ้าไม่รู้ ใช้ 6</p>
+      </div>
+    </section>
+
+    <!-- กราฟ -->
+    <section class="card">
+      <h2>คาเฟอีนในตัวตลอดวัน</h2>
+      <div class="chart-wrap">
+        <svg id="chart" role="img" aria-label="กราฟปริมาณคาเฟอีนในร่างกายตลอดวัน"></svg>
+        <div class="chart-tip" id="chartTip" hidden></div>
+      </div>
+      <ul class="legend">
+        <li><i class="lg curve"></i>คาเฟอีนในตัว</li>
+        <li><i class="lg cut"></i>เส้นตายแก้วสุดท้าย</li>
+        <li><i class="lg bed"></i>เวลานอน</li>
+        <li><i class="lg warn"></i>100 mg</li>
+      </ul>
+    </section>
+
+    <!-- คำนวณยังไง -->
+    <section class="card plain">
+      <details>
+        <summary>เว็บนี้คำนวณยังไง</summary>
+        <div class="explain">
+          <p><b>คาเฟอีนหายไปทีละครึ่ง</b> ทุกๆ ช่วงเวลาหนึ่งที่เรียกว่า "ครึ่งชีวิต" Walker เล่าว่าครึ่งชีวิตอยู่ราว 5-6 ชม. และเหลือ ¼ ใน 10-12 ชม. กาแฟตอนเที่ยงจึงยังเหลือ ¼ ตอนเที่ยงคืน</p>
+          <p><b>เส้นตายแก้วสุดท้าย</b> นับถอยหลัง 8 ชม. จากเวลานอน ตามตัวอย่างของ Breus ที่ให้หยุดคาเฟอีนราวบ่าย 2 สำหรับคนนอน 4 ทุ่ม ถ้าไวต่อคาเฟอีน กอล์ฟเองหยุดที่ <span id="golfCutoff"></span></p>
+          <p><b>แก้วแรกของวัน</b> Breus แนะนำให้รอ 90 นาทีหลังตื่นก่อนค่อยดื่ม</p>
+          <p><b>100 mg ตอนเข้านอน</b> EFSA (หน่วยงานความปลอดภัยอาหารของยุโรป) ระบุว่าคาเฟอีน 100 mg ที่ได้รับใกล้เวลานอน อาจกระทบระยะเวลาและรูปแบบการนอนในผู้ใหญ่บางคน เว็บนี้เลยใช้ 100 mg ที่ค้างอยู่ตอนเข้านอนเป็นจุดเตือน</p>
+          <p><b>ตัวเลขทุกตัวเป็นค่าประมาณ</b> งานวิจัยที่ซื้ออเมริกาโน่จาก 4 ร้านเชนไปวัด เจอตั้งแต่ 65 ถึง 226 mg ต่อแก้ว แม้แต่ Starbucks อเมริกาโน่ Grande ที่อเมริกาประกาศ 225 mg ส่วนที่ออสเตรียประกาศ 134 mg ถ้ารู้ตัวเลขจริงจากฉลาก ใส่เองได้เสมอ</p>
+          <p><b>เว็บนี้คิดแบบง่าย</b> นับว่าคาเฟอีนเข้าร่างกายทันทีที่ดื่ม และหายไปในอัตราเดียวกันตลอดวัน</p>
+        </div>
+      </details>
+      <details>
+        <summary>แหล่งที่มา</summary>
+        <ul class="sources" id="sources"></ul>
+      </details>
+    </section>
+
+    <footer class="credit">
+      <img class="avatar" src="assets/golf.jpg" alt="กอล์ฟ" width="240" height="240">
+      <div>
+        <p class="credit-name">ทำโดย กอล์ฟ</p>
+        <p class="credit-page">Whoop Lab by Golf - กอล์ฟนอน 100</p>
+        <a class="btn ghost small" id="postLink" href="#" target="_blank" rel="noopener" hidden>กลับไปคุยต่อที่โพสต์</a>
+      </div>
+    </footer>
+    <p class="disclaimer" id="disclaimer"></p>
+    <p class="privacy">ข้อมูลที่กรอกเก็บไว้ในเครื่องของคุณเท่านั้น ไม่ได้ส่งไปที่ไหน</p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
